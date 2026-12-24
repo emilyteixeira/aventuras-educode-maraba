@@ -35,7 +35,7 @@ mkdir -p "$DEST"
 /usr/bin/rsync -a --exclude '*.part' -e "ssh -o BatchMode=yes -o ConnectTimeout=20" \
   "$VPS:/root/backups/aventuras/cifrado/" "$DEST/" || falhar "rsync não conseguiu baixar da VPS"
 
-latest="$(ls -t "$DEST"/aventuras-*.dump.age 2>/dev/null | head -1)"
+latest="$(ls -t "$DEST"/aventuras-*.dump.age 2>/dev/null | head -1 || true)"
 [ -n "$latest" ] || falhar "nenhum dump em $DEST"
 
 # Decifra só o começo: um dump do pg_dump -Fc começa com "PGDMP".
