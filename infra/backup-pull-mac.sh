@@ -16,12 +16,17 @@ falhar() {
   exit 1
 }
 
-# Recebe a pasta de destino. Deve apagar os arquivos cifrados antigos
-# (aventuras-*.dump.age e env-*.age) conforme KEEP_DAYS, sem nunca deixar a pasta sem backup.
+# Apaga os arquivos cifrados (aventuras-*.dump.age e env-*.age) com mais de KEEP_DAYS dias.
+# O dump e o env mais recentes ficam sempre, qualquer que seja KEEP_DAYS.
+# A idade vem do mtime, que o rsync -a preserva da VPS. -mmin e não -mtime: o find do macOS
+# e o GNU arredondam dias de forma diferente.
 podar_antigos() {
-  local dir="$1"
-  # TODO(human)
-  :
+  local dir="$1" ultimo_dump ultimo_env
+  ultimo_dump="$(ls -t "$dir"/aventuras-*.dump.age 2>/dev/null | head -1 || true)"
+  ultimo_env="$(ls -t "$dir"/env-*.age 2>/dev/null | head -1 || true)"
+  find "$dir" -maxdepth 1 -type f \( -name 'aventuras-*.dump.age' -o -name 'env-*.age' \) \
+    ! -name "$(basename "$ultimo_dump")" ! -name "$(basename "$ultimo_env")" \
+    -mmin +"$((KEEP_DAYS * 24 * 60))" -delete || falhar "não consegui apagar backups antigos em $dir"
 }
 
 umask 077
@@ -30,7 +35,7 @@ mkdir -p "$DEST"
 /usr/bin/rsync -a --exclude '*.part' -e "ssh -o BatchMode=yes -o ConnectTimeout=20" \
   "$VPS:/root/backups/aventuras/cifrado/" "$DEST/" || falhar "rsync não conseguiu baixar da VPS"
 
-latest="$(ls -t "$DEST"/aventuras-*.dump.age 2>/dev/null | head -1)"
+latest="$(ls -t "$DEST"/aventuras-*.dump.age 2>/dev/null | head -1 || true)"
 [ -n "$latest" ] || falhar "nenhum dump em $DEST"
 
 # Decifra só o começo: um dump do pg_dump -Fc começa com "PGDMP".
