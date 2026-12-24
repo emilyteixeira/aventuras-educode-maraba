@@ -24,3 +24,4 @@ test-results/
 
 # Docs privados (não publicar)
 /docs/
+/Claude outputs/
