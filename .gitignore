@@ -23,7 +23,4 @@ playwright-report/
 test-results/
 
 # Docs privados (não publicar)
-docs/HANDOVER.md
-docs/DEPLOY.md
-docs/PRD.md
-docs/sessoes/
+/docs/
