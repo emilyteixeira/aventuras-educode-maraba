@@ -51,4 +51,4 @@ Nenhum desses passos de produção é executado pelo ensaio E2E.
 
 ## Estrutura
 
-`apps/api` (FastAPI: `app/game/engine.py` é o motor do jogo; `app/content/era1.json` são as perguntas) · `apps/web` (React; slides da aula em `src/slides/`) · `infra` (Caddy e `deploy.sh`) · `docs` (design system; PRD, handover e sessões ficam fora do repositório).
+`apps/api` (FastAPI: `app/game/engine.py` é o motor do jogo; `app/content/era1.json` são as perguntas) · `apps/web` (React; slides da aula em `src/slides/`) · `infra` (Caddy e `deploy.sh`). A documentação (design system, PRD, handover e sessões) fica fora do repositório.
